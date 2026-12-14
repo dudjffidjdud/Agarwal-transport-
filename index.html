@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Agarwal Transport — Fleet & Coal Ledger</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --primary: #0f172a;
+      --accent: #d97706;
+      --accent-light: #fef3c7;
+      --blue: #2563eb;
+      --blue-light: #eff6ff;
+      --green: #16a34a;
+      --green-light: #dcfce7;
+      --red: #dc2626;
+      --red-light: #fee2e2;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --shadow: 0 4px 14px rgba(15, 23, 42, 0.07);
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 92px;
+      min-height: 100vh;
+    }
+
+    /* Header */
+    header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: #fff;
+      padding: 18px 16px 14px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      background: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      box-shadow: 0 3px 10px rgba(217, 119, 6, 0.4);
+    }
+
+    .brand h1 {
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+    }
+
+    .brand p {
+      font-size: 11.5px;
+      color: #cbd5e1;
+      margin-top: 1px;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 10px;
+      padding: 7px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* Slide / Industry Tabs */
+    .tabs-wrapper {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+
+    .tabs-wrapper::-webkit-scrollbar {
+      display: none;
+    }
+
+    .tab-chip {
+      white-space: nowrap;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.08);
+      color: #e2e8f0;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .tab-chip .badge {
+      background: rgba(255, 255, 255, 0.2);
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: 11px;
+    }
+
+    .tab-chip.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+      box-shadow: 0 3px 10px rgba(217, 119, 6, 0.45);
+    }
+
+    .tab-chip.active .badge {
+      background: rgba(0, 0, 0, 0.22);
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    /* Slide Header Banner */
+    .slide-banner {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+      border-left: 5px solid var(--accent);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .slide-banner h2 {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .slide-banner span {
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .export-btn {
+      background: var(--green-light);
+      color: var(--green);
+      border: 1px solid #bbf7d0;
+      padding: 7px 12px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Summary Cards Grid */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    @media (min-width: 680px) {
+      .summary-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .stat-card {
+      background: var(--surface);
+      padding: 14px;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+    }
+
+    .stat-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--muted);
+      letter-spacing: 0.4px;
+      margin-bottom: 5px;
+    }
+
+    .stat-value {
+      font-size: 19px;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .stat-sub {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .text-green { color: var(--green); }
+    .text-red { color: var(--red); }
+    .text-amber { color: var(--accent); }
+
+    /* Search & Filter Bar */
+    .toolbar {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .search-input {
+      flex: 1;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 14px;
+      outline: none;
+      box-shadow: var(--shadow);
+    }
+
+    .search-input:focus {
+      border-color: var(--accent);
+    }
+
+    /* Trip Cards / Table List */
+    .trip-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .trip-card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 15px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      transition: transform 0.15s ease;
+    }
+
+    .trip-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 10px;
+      padding-bottom: 9px;
+      border-bottom: 1px dashed var(--border);
+    }
+
+    .industry-tag {
+      display: inline-block;
+      background: var(--accent-light);
+      color: #92400e;
+      font-weight: 800;
+      font-size: 13.5px;
+      padding: 4px 10px;
+      border-radius: 8px;
+    }
+
+    .trip-meta {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .trip-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .mini-btn {
+      border: none;
+      padding: 6px 9px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-edit {
+      background: var(--blue-light);
+      color: var(--blue);
+    }
+
+    .btn-del {
+      background: var(--red-light);
+      color: var(--red);
+    }
+
+    .trip-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      background: #f8fafc;
+      padding: 10px;
+      border-radius: 10px;
+      margin-bottom: 10px;
+    }
+
+    .metric-box span {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .metric-box strong {
+      font-size: 14px;
+      color: var(--primary);
+    }
+
+    .trip-finance {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 13px;
+    }
+
+    .pill {
+      padding: 4px 9px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 12.5px;
+    }
+
+    .pill-income { background: var(--blue-light); color: var(--blue); }
+    .pill-fuel { background: #f1f5f9; color: #334155; }
+    .pill-profit { background: var(--green-light); color: var(--green); }
+    .pill-loss { background: var(--red-light); color: var(--red); }
+
+    .trip-notes {
+      margin-top: 9px;
+      font-size: 12.5px;
+      color: var(--muted);
+      background: #fffbeb;
+      padding: 7px 10px;
+      border-radius: 8px;
+      border-left: 3px solid var(--accent);
+    }
+
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: 44px 20px;
+      background: var(--surface);
+      border-radius: var(--radius);
+      border: 1px dashed #cbd5e1;
+      color: var(--muted);
+    }
+
+    .empty-state h3 {
+      color: var(--primary);
+      margin-bottom: 6px;
+      font-size: 17px;
+    }
+
+    /* Floating Add Button */
+    .fab {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: linear-gradient(135deg, #d97706 0%, #b45309 100%);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 15px 22px;
+      font-size: 15px;
+      font-weight: 800;
+      box-shadow: 0 8px 22px rgba(180, 83, 9, 0.42);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      z-index: 60;
+    }
+
+    .fab:active {
+      transform: scale(0.96);
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 100;
+      backdrop-filter: blur(2px);
+    }
+
+    @media (min-width: 600px) {
+      .modal-backdrop {
+        align-items: center;
+        padding: 16px;
+      }
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: var(--surface);
+      width: 100%;
+      max-width: 520px;
+      border-radius: 20px 20px 0 0;
+      padding: 20px;
+      max-height: 92vh;
+      overflow-y: auto;
+      box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.25);
+      animation: slideUp 0.22s ease;
+    }
+
+    @media (min-width: 600px) {
+      .modal-card {
+        border-radius: 20px;
+      }
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(30px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .modal-header h3 {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .close-btn {
+      background: #f1f5f9;
+      border: none;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      font-size: 18px;
+      cursor: pointer;
+      color: var(--text);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .form-group.full {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #334155;
+    }
+
+    input, textarea {
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      font-size: 14.5px;
+      outline: none;
+      background: #fff;
+      color: var(--text);
+    }
+
+    input:focus, textarea:focus {
+      border-color: var(--accent);
+    }
+
+    .live-preview {
+      grid-column: 1 / -1;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .submit-btn {
+      grid-column: 1 / -1;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 14px;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      margin-top: 4px;
+    }
+
+    .backup-box {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .backup-btn {
+      padding: 13px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      text-align: left;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-top">
+      <div class="brand">
+        <div class="brand-icon">🚛</div>
+        <div>
+          <h1>Agarwal Transport</h1>
+          <p>Coal Dispatch & Industry Slides</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="icon-btn" onclick="openBackupModal()">💾 Backup</button>
+      </div>
+    </div>
+
+    <!-- Auto-Generated Slide Tabs -->
+    <div class="tabs-wrapper" id="industryTabs"></div>
+  </header>
+
+  <main class="container">
+    <!-- Active Slide Banner -->
+    <div class="slide-banner">
+      <div>
+        <h2 id="activeSlideTitle">All Industries (Master Slide)</h2>
+        <span id="activeSlideSubtitle">Showing combined records across every industry</span>
+      </div>
+      <button class="export-btn" onclick="exportCurrentCSV()">📊 Export Excel (CSV)</button>
+    </div>
+
+    <!-- Totals Summary -->
+    <section class="summary-grid">
+      <div class="stat-card">
+        <div class="stat-label">Coal Loaded / Unloaded</div>
+        <div class="stat-value" id="statCoal">0 / 0 T</div>
+        <div class="stat-sub" id="statDiff">Diff: 0.00 Tons</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Total Income</div>
+        <div class="stat-value text-green" id="statIncome">₹0</div>
+        <div class="stat-sub" id="statTrips">0 Trips Recorded</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Fuel & Expenses</div>
+        <div class="stat-value text-amber" id="statFuel">₹0</div>
+        <div class="stat-sub" id="statFuelLiters">0 L Fuel Used</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Net Profit</div>
+        <div class="stat-value" id="statProfit">₹0</div>
+        <div class="stat-sub">Income minus Fuel & Exp.</div>
+      </div>
+    </section>
+
+    <!-- Search Bar -->
+    <div class="toolbar">
+      <input
+        type="text"
+        id="searchInput"
+        class="search-input"
+        placeholder="Search by industry, truck no., date, or notes..."
+        oninput="renderApp()"
+      />
+    </div>
+
+    <!-- Trips Feed -->
+    <section class="trip-list" id="tripList"></section>
+  </main>
+
+  <!-- Add New Trip Button -->
+  <button class="fab" onclick="openTripModal()">＋ Add Trip</button>
+
+  <!-- Add / Edit Trip Modal -->
+  <div class="modal-backdrop" id="tripModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="modalTitle">New Coal Trip Entry</h3>
+        <button class="close-btn" onclick="closeTripModal()">✕</button>
+      </div>
+
+      <form id="tripForm" class="form-grid" onsubmit="saveTrip(event)">
+        <input type="hidden" id="tripId" />
+
+        <div class="form-group full">
+          <label for="industryInput">Industry Name (Auto-creates Individual Slide) *</label>
+          <input
+            type="text"
+            id="industryInput"
+            list="industrySuggestions"
+            placeholder="e.g. Gemini, ChatGPT, Jindal Power..."
+            required
+            autocomplete="off"
+          />
+          <datalist id="industrySuggestions"></datalist>
+        </div>
+
+        <div class="form-group">
+          <label for="dateInput">Date *</label>
+          <input type="date" id="dateInput" required />
+        </div>
+
+        <div class="form-group">
+          <label for="truckInput">Truck / Challan No.</label>
+          <input type="text" id="truckInput" placeholder="e.g. OD-16-AB-1234" />
+        </div>
+
+        <div class="form-group">
+          <label for="loadedInput">Coal Loaded (Tons) *</label>
+          <input type="number" step="0.01" min="0" id="loadedInput" placeholder="0.00" required oninput="updateLiveCalc()" />
+        </div>
+
+        <div class="form-group">
+          <label for="unloadedInput">Coal Unloaded (Tons) *</label>
+          <input type="number" step="0.01" min="0" id="unloadedInput" placeholder="0.00" required oninput="updateLiveCalc()" />
+        </div>
+
+        <div class="form-group">
+          <label for="fuelCostInput">Fuel Cost (₹) *</label>
+          <input type="number" step="0.01" min="0" id="fuelCostInput" placeholder="0" required oninput="updateLiveCalc()" />
+        </div>
+
+        <div class="form-group">
+          <label for="fuelLitersInput">Fuel Quantity (Liters)</label>
+          <input type="number" step="0.01" min="0" id="fuelLitersInput" placeholder="Optional" />
+        </div>
+
+        <div class="form-group">
+          <label for="incomeInput">Trip Income / Freight (₹) *</label>
+          <input type="number" step="0.01" min="0" id="incomeInput" placeholder="0" required oninput="updateLiveCalc()" />
+        </div>
+
+        <div class="form-group">
+          <label for="otherExpInput">Other Expense (Toll/Driver ₹)</label>
+          <input type="number" step="0.01" min="0" id="otherExpInput" placeholder="0" oninput="updateLiveCalc()" />
+        </div>
+
+        <div class="live-preview">
+          <span id="previewShortage">Weight Diff: 0.00 T</span>
+          <span id="previewProfit">Est. Profit: ₹0</span>
+        </div>
+
+        <div class="form-group full">
+          <label for="notesInput">Notes / Remarks</label>
+          <input type="text" id="notesInput" placeholder="Optional driver name, advance, or remarks" />
+        </div>
+
+        <button type="submit" class="submit-btn">Save & Sync to Industry Slide</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Backup & Restore Modal -->
+  <div class="modal-backdrop" id="backupModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Backup & Data Management</h3>
+        <button class="close-btn" onclick="closeBackupModal()">✕</button>
+      </div>
+      <div class="backup-box">
+        <button class="backup-btn" onclick="downloadJSONBackup()">
+          ⬇️ Download Full Backup File (.json)
+          <div style="font-size:12px; color:#64748b; font-weight:400; margin-top:3px;">
+            Save a complete copy of all Agarwal Transport records on your phone.
+          </div>
+        </button>
+
+        <label class="backup-btn" style="cursor:pointer;">
+          ⬆️ Restore From Backup File (.json)
+          <div style="font-size:12px; color:#64748b; font-weight:400; margin-top:3px;">
+            Load previously saved records back into the app.
+          </div>
+          <input type="file" accept=".json" style="display:none;" onchange="restoreJSONBackup(event)" />
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "agarwal_transport_trips_v1";
+    let trips = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+    let activeTab = "ALL"; // "ALL" = Master Slide, otherwise exact industry name
+
+    function saveToStorage() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(trips));
+    }
+
+    // Normalize industry name so "gemini" and "Gemini" stay on the same slide
+    function normalizeIndustryName(rawName) {
+      const cleaned = rawName.trim().replace(/\s+/g, " ");
+      const existing = trips.find(t => t.industry.toLowerCase() === cleaned.toLowerCase());
+      if (existing) return existing.industry;
+      return cleaned.replace(/\b\w/g, char => char.toUpperCase());
+    }
+
+    function getUniqueIndustries() {
+      const map = new Map();
+      trips.forEach(t => {
+        map.set(t.industry, (map.get(t.industry) || 0) + 1);
+      });
+      return Array.from(map.entries()).sort((a, b) => a[0].localeCompare(b[0]));
+    }
+
+    function formatINR(num) {
+      return "₹" + Number(num || 0).toLocaleString("en-IN", { maximumFractionDigits: 2 });
+    }
+
+    function renderTabs() {
+    
