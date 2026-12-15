@@ -13,11 +13,11 @@
       --surface: #ffffff;
       --primary: #0f172a;
       --accent: #d97706;
-      --accent-light: #fef3c7;
-      --blue: #2563eb;
+      --accent-soft: #fef3c7;
       --green: #15803d;
       --green-soft: #dcfce7;
       --green-border: #86efac;
+      --amber: #b45309;
       --red: #b91c1c;
       --text: #0f172a;
       --muted: #64748b;
@@ -82,7 +82,7 @@
       border-radius: 8px;
       padding: 9px 14px;
       cursor: pointer;
-      transition: opacity 0.15s ease, transform 0.1s ease, background-color 0.15s ease;
+      transition: transform 0.1s ease, background-color 0.15s ease;
     }
 
     button:active {
@@ -107,9 +107,9 @@
     }
 
     .btn-sm {
-      padding: 5px 10px;
-      font-size: 0.78rem;
-      border-radius: 6px;
+      padding: 6px 11px;
+      font-size: 0.8rem;
+      border-radius: 7px;
     }
 
     .btn-danger {
@@ -135,7 +135,7 @@
       gap: 8px;
       overflow-x: auto;
       padding-bottom: 8px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
       scrollbar-width: thin;
     }
 
@@ -159,7 +159,7 @@
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
       gap: 12px;
-      margin-bottom: 18px;
+      margin-bottom: 14px;
     }
 
     .stat-card {
@@ -167,6 +167,16 @@
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 14px;
+    }
+
+    .stat-card.paid-stat {
+      background: #f0fdf4;
+      border-color: var(--green-border);
+    }
+
+    .stat-card.pending-stat {
+      background: #fffbeb;
+      border-color: #fde68a;
     }
 
     .stat-label {
@@ -181,11 +191,87 @@
       color: var(--primary);
     }
 
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .status-pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .pill-btn {
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 0.82rem;
+    }
+
+    .pill-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .search-input {
+      min-width: 220px;
+      flex: 1;
+      max-width: 340px;
+      font-family: inherit;
+      font-size: 0.88rem;
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface);
+      color: var(--text);
+    }
+
     .panel {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 14px;
+    }
+
+    .month-group {
+      margin-bottom: 20px;
+    }
+
+    .month-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .month-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #e2e8f0;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 9px 13px;
+      margin-bottom: 10px;
+    }
+
+    .month-title {
+      font-weight: 800;
+      font-size: 0.92rem;
+      color: var(--primary);
+    }
+
+    .month-meta {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #334155;
     }
 
     .table-wrap {
@@ -218,8 +304,20 @@
       background: var(--green-soft);
     }
 
+    .truck-pill {
+      display: inline-block;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: #e2e8f0;
+      color: #0f172a;
+    }
+
     .trip-card {
       border: 1px solid var(--border);
+      border-left: 4px solid #cbd5e1;
       border-radius: 10px;
       padding: 12px;
       margin-bottom: 10px;
@@ -229,11 +327,11 @@
     .trip-card.trip-paid {
       background: var(--green-soft);
       border-color: var(--green-border);
+      border-left-color: var(--green);
     }
 
     .paid-badge {
       display: inline-block;
-      margin-left: 6px;
       padding: 2px 8px;
       border-radius: 999px;
       font-size: 0.72rem;
@@ -252,6 +350,10 @@
       }
       .cards-view {
         display: block;
+      }
+      .search-input {
+        max-width: 100%;
+        width: 100%;
       }
     }
 
@@ -349,6 +451,8 @@
         <button type="button" id="addTripBtn" class="btn-primary">+ Add Trip</button>
         <button type="button" id="exportCsvBtn" class="btn-secondary">Export Excel (CSV)</button>
         <button type="button" id="exportJsonBtn" class="btn-secondary">Backup JSON</button>
+        <button type="button" id="importJsonBtn" class="btn-secondary">Restore JSON</button>
+        <input type="file" id="importJsonInput" accept=".json,application/json" hidden />
       </div>
     </div>
   </header>
@@ -381,28 +485,27 @@
         <div class="stat-label">Net Balance</div>
         <div id="netProfit" class="stat-value">₹0</div>
       </div>
+      <div class="stat-card paid-stat">
+        <div class="stat-label">Payment Received</div>
+        <div id="totalPaidAmount" class="stat-value" style="color: var(--green);">₹0</div>
+      </div>
+      <div class="stat-card pending-stat">
+        <div class="stat-label">Pending Payment</div>
+        <div id="totalPendingAmount" class="stat-value" style="color: var(--amber);">₹0</div>
+      </div>
     </section>
 
-    <section class="panel">
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Date</th>
-              <th>Truck No</th>
-              <th>Industry</th>
-              <th>Route</th>
-              <th>Loaded (T)</th>
-              <th>Unloaded (T)</th>
-              <th>Fuel</th>
-              <th>Income</th>
-              <th>Net</th>
-              <th>Payment &amp; Actions</th>
-            </tr>
-          </thead>
-          <tbody id="tripsTableBody"></tbody>
-        </table>
+    <div class="filter-bar">
+      <div class="status-pills" role="group" aria-label="Payment filter">
+        <button type="button" class="pill-btn active" data-payfilter="ALL">All</button>
+        <button type="button" class="pill-btn" data-payfilter="PENDING">Pending</button>
+        <button type="button" class="pill-btn" data-payfilter="PAID">Paid</button>
       </div>
+      <input type="search" id="tripSearch" class="search-input" placeholder="Search truck no, route, or date..." />
+    </div>
+
+    <section class="panel">
+      <div id="tripsTableWrap" class="table-wrap"></div>
       <div id="tripsCards" class="cards-view"></div>
     </section>
   </main>
@@ -463,6 +566,8 @@
     const STORAGE_KEY = "agarwal_transport_trips_v1";
     let trips = [];
     let activeTab = "ALL";
+    let paymentFilter = "ALL";
+    let searchQuery = "";
 
     function loadFromStorage() {
       try {
@@ -524,6 +629,29 @@
         .replace(/'/g, "&#39;");
     }
 
+    function getMonthKey(dateStr) {
+      const match = String(dateStr || "").match(/^(\d{4})-(\d{2})/);
+      return match ? `${match[1]}-${match[2]}` : "0000-00";
+    }
+
+    function formatMonthLabel(monthKey) {
+      if (monthKey === "0000-00") return "Undated Trips";
+      const [year, month] = monthKey.split("-");
+      const d = new Date(Number(year), Number(month) - 1, 1);
+      return d.toLocaleDateString("en-US", { month: "long", year: "numeric" });
+    }
+
+    function groupTripsByMonth(list) {
+      const groups = new Map();
+      const sorted = [...list].sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
+      sorted.forEach(t => {
+        const key = getMonthKey(t.date);
+        if (!groups.has(key)) groups.set(key, []);
+        groups.get(key).push(t);
+      });
+      return Array.from(groups.entries()).sort((a, b) => b[0].localeCompare(a[0]));
+    }
+
     function updateIndustrySuggestions() {
       const datalist = document.getElementById("industrySuggestions");
       if (!datalist) return;
@@ -560,8 +688,22 @@
     }
 
     function getFilteredTrips() {
-      if (activeTab === "ALL") return trips;
-      return trips.filter(t => t.industry === activeTab);
+      const q = searchQuery.trim().toLowerCase();
+      return trips.filter(t => {
+        const matchesTab = activeTab === "ALL" || t.industry === activeTab;
+        const isPaid = Boolean(t.paid);
+        const matchesPayment =
+          paymentFilter === "ALL" ||
+          (paymentFilter === "PAID" && isPaid) ||
+          (paymentFilter === "PENDING" && !isPaid);
+        const matchesSearch =
+          !q ||
+          [t.truckNo, t.industry, t.route, t.date]
+            .map(v => String(v || "").toLowerCase())
+            .join(" ")
+            .includes(q);
+        return matchesTab && matchesPayment && matchesSearch;
+      });
     }
 
     function renderSummary() {
@@ -570,12 +712,20 @@
       let totalUnloaded = 0;
       let totalFuel = 0;
       let totalIncome = 0;
+      let totalPaid = 0;
+      let totalPending = 0;
 
       list.forEach(t => {
+        const income = Number(t.income || 0);
         totalLoaded += Number(t.loadedTons || 0);
         totalUnloaded += Number(t.unloadedTons || 0);
         totalFuel += Number(t.fuelCost || 0);
-        totalIncome += Number(t.income || 0);
+        totalIncome += income;
+        if (t.paid) {
+          totalPaid += income;
+        } else {
+          totalPending += income;
+        }
       });
 
       const netProfit = totalIncome - totalFuel;
@@ -586,83 +736,138 @@
       };
 
       setText("totalTripsCount", String(list.length));
-      setText("totalLoadedTons", totalLoaded.toFixed(2) + " T");
+      setText("totalLoadedTons", totalLoaded.toFixed(2) +" T");
       setText("totalUnloadedTons", totalUnloaded.toFixed(2) + " T");
       setText("totalFuelCost", formatINR(totalFuel));
       setText("totalIncome", formatINR(totalIncome));
       setText("netProfit", formatINR(netProfit));
+      setText("totalPaidAmount", formatINR(totalPaid));
+      setText("totalPendingAmount", formatINR(totalPending));
     }
 
     function renderTrips() {
-      const tbody = document.getElementById("tripsTableBody");
+      const tableWrap = document.getElementById("tripsTableWrap");
       const cards = document.getElementById("tripsCards");
       const list = getFilteredTrips();
 
       if (!list.length) {
-        if (tbody) {
-          tbody.innerHTML = `<tr><td colspan="10" style="text-align:center; padding:24px; color:#64748b;">No trips recorded yet. Tap <strong>+ Add Trip</strong> to add your first entry.</td></tr>`;
-        }
-        if (cards) {
-          cards.innerHTML = `<div style="text-align:center; padding:20px; color:#64748b;">No trips recorded yet. Tap <strong>+ Add Trip</strong> to add your first entry.</div>`;
-        }
+        const emptyMsg = `<div style="text-align:center; padding:24px; color:#64748b;">No matching trips found. Tap <strong>+ Add Trip</strong> to add a trip or adjust your filter.</div>`;
+        if (tableWrap) tableWrap.innerHTML = emptyMsg;
+        if (cards) cards.innerHTML = emptyMsg;
         return;
       }
 
-      if (tbody) {
-        tbody.innerHTML = list.map(t => {
-          const fuel = Number(t.fuelCost || 0);
-          const income = Number(t.income || 0);
-          const profit = income - fuel;
-          const isPaid = Boolean(t.paid);
-          const safeId = encodeURIComponent(String(t.id));
+      const monthGroups = groupTripsByMonth(list);
+
+      if (tableWrap) {
+        tableWrap.innerHTML = monthGroups.map(([monthKey, monthTrips]) => {
+          const mIncome = monthTrips.reduce((s, t) => s + Number(t.income || 0), 0);
+          const mFuel = monthTrips.reduce((s, t) => s + Number(t.fuelCost || 0), 0);
+          const mNet = mIncome - mFuel;
+
+          const rowsHtml = monthTrips.map(t => {
+            const fuel = Number(t.fuelCost || 0);
+            const income = Number(t.income || 0);
+            const profit = income - fuel;
+            const isPaid = Boolean(t.paid);
+            const safeId = encodeURIComponent(String(t.id));
+            return `
+              <tr class="${isPaid ? "trip-paid" : ""}">
+                <td>${escapeHtml(t.date || "-")}</td>
+                <td>${t.truckNo ? `<span class="truck-pill">${escapeHtml(t.truckNo)}</span>` : "-"}</td>
+                <td>
+                  <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+                    <strong>${escapeHtml(t.industry || "-")}</strong>
+                    ${isPaid ? `<span class="paid-badge">Paid</span>` : ""}
+                  </div>
+                </td>
+                <td>${escapeHtml(t.route || "-")}</td>
+                <td>${Number(t.loadedTons || 0).toFixed(2)}</td>
+                <td>${Number(t.unloadedTons || 0).toFixed(2)}</td>
+                <td>${formatINR(fuel)}</td>
+                <td>${formatINR(income)}</td>
+                <td style="font-weight:700; color:${profit >= 0 ? "var(--green)" : "var(--red)"};">${formatINR(profit)}</td>
+                <td style="white-space:nowrap;">
+                  <button type="button" class="btn-sm ${isPaid ? "btn-paid-active" : "btn-outline"}" onclick="togglePaymentStatus(decodeURIComponent('${safeId}'))">${isPaid ? "Paid ✓" : "Mark Paid"}</button>
+                  <button type="button" class="btn-outline btn-sm" onclick="editTrip(decodeURIComponent('${safeId}'))">Edit</button>
+                  <button type="button" class="btn-danger btn-sm" onclick="deleteTrip(decodeURIComponent('${safeId}'))">Delete</button>
+                </td>
+              </tr>
+            `;
+          }).join("");
+
           return `
-            <tr class="${isPaid ? "trip-paid" : ""}">
-              <td>${escapeHtml(t.date || "-")}</td>
-              <td>${escapeHtml(t.truckNo || "-")}</td>
-              <td><strong>${escapeHtml(t.industry || "-")}</strong>${isPaid ? `<span class="paid-badge">Paid</span>` : ""}</td>
-              <td>${escapeHtml(t.route || "-")}</td>
-              <td>${Number(t.loadedTons || 0).toFixed(2)}</td>
-              <td>${Number(t.unloadedTons || 0).toFixed(2)}</td>
-              <td>${formatINR(fuel)}</td>
-              <td>${formatINR(income)}</td>
-              <td style="font-weight:700; color:${profit >= 0 ? "var(--green)" : "var(--red)"};">${formatINR(profit)}</td>
-              <td style="white-space:nowrap;">
-                <button type="button" class="btn-sm ${isPaid ? "btn-paid-active" : "btn-outline"}" onclick="togglePaymentStatus(decodeURIComponent('${safeId}'))">${isPaid ? "Paid ✓" : "Mark Paid"}</button>
-                <button type="button" class="btn-outline btn-sm" onclick="editTrip(decodeURIComponent('${safeId}'))">Edit</button>
-                <button type="button" class="btn-danger btn-sm" onclick="deleteTrip(decodeURIComponent('${safeId}'))">Delete</button>
-              </td>
-            </tr>
+            <div class="month-group">
+              <div class="month-header">
+                <span class="month-title">${escapeHtml(formatMonthLabel(monthKey))} (${monthTrips.length} ${monthTrips.length === 1 ? "trip" : "trips"})</span>
+                <span class="month-meta">Income: ${formatINR(mIncome)} · Net: ${formatINR(mNet)}</span>
+              </div>
+              <table>
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Truck No</th>
+                    <th>Industry</th>
+                    <th>Route</th>
+                    <th>Loaded (T)</th>
+                    <th>Unloaded (T)</th>
+                    <th>Fuel</th>
+                    <th>Income</th>
+                    <th>Net</th>
+                    <th>Payment &amp; Actions</th>
+                  </tr>
+                </thead>
+                <tbody>${rowsHtml}</tbody>
+              </table>
+            </div>
           `;
         }).join("");
       }
 
       if (cards) {
-        cards.innerHTML = list.map(t => {
-          const fuel = Number(t.fuelCost || 0);
-          const income = Number(t.income || 0);
-          const profit = income - fuel;
-          const isPaid = Boolean(t.paid);
-          const safeId = encodeURIComponent(String(t.id));
-          return `
-            <div class="trip-card ${isPaid ? "trip-paid" : ""}">
-              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
-                <div>
-                  <strong>${escapeHtml(t.industry || "General")}</strong>${isPaid ? `<span class="paid-badge">Paid</span>` : ""}
+        cards.innerHTML = monthGroups.map(([monthKey, monthTrips]) => {
+          const mIncome = monthTrips.reduce((s, t) => s + Number(t.income || 0), 0);
+          const mFuel = monthTrips.reduce((s, t) => s + Number(t.fuelCost || 0), 0);
+          const mNet = mIncome - mFuel;
+
+          const cardsHtml = monthTrips.map(t => {
+            const fuel = Number(t.fuelCost || 0);
+            const income = Number(t.income || 0);
+            const profit = income - fuel;
+            const isPaid = Boolean(t.paid);
+            const safeId = encodeURIComponent(String(t.id));
+            return `
+              <div class="trip-card ${isPaid ? "trip-paid" : ""}">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
+                  <strong style="font-size:1rem;">${escapeHtml(t.industry || "General")}</strong>
+                  <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
+                    ${isPaid ? `<span class="paid-badge">Paid</span>` : ""}
+                    <span style="font-size:0.8rem; color:var(--muted);">${escapeHtml(t.date || "")}</span>
+                  </div>
                 </div>
-                <span style="font-size:0.8rem; color:var(--muted);">${escapeHtml(t.date || "")}</span>
+                <div style="font-size:0.86rem; margin-bottom:6px;">
+                  ${t.truckNo ? `<span class="truck-pill">${escapeHtml(t.truckNo)}</span>` : "Truck: <strong>-</strong>"} · Route: ${escapeHtml(t.route || "-")}
+                </div>
+                <div style="font-size:0.82rem; color:#334155; margin-bottom:8px;">
+                  Loaded: ${Number(t.loadedTons || 0).toFixed(2)} T · Unloaded: ${Number(t.unloadedTons || 0).toFixed(2)} T<br/>
+                  Fuel: ${formatINR(fuel)} · Income: ${formatINR(income)} · <strong style="color:${profit >= 0 ? "var(--green)" : "var(--red)"};">Net: ${formatINR(profit)}</strong>
+                </div>
+                <div style="display:flex; flex-wrap:wrap; gap:8px;">
+                  <button type="button" class="btn-sm ${isPaid ? "btn-paid-active" : "btn-outline"}" onclick="togglePaymentStatus(decodeURIComponent('${safeId}'))">${isPaid ? "Paid ✓" : "Mark Paid"}</button>
+                  <button type="button" class="btn-outline btn-sm" onclick="editTrip(decodeURIComponent('${safeId}'))">Edit</button>
+                  <button type="button" class="btn-danger btn-sm" onclick="deleteTrip(decodeURIComponent('${safeId}'))">Delete</button>
+                </div>
               </div>
-              <div style="font-size:0.86rem; margin-bottom:6px;">
-                Truck: <strong>${escapeHtml(t.truckNo || "-")}</strong> · Route: ${escapeHtml(t.route || "-")}
+            `;
+          }).join("");
+
+          return `
+            <div class="month-group">
+              <div class="month-header">
+                <span class="month-title">${escapeHtml(formatMonthLabel(monthKey))} (${monthTrips.length})</span>
+                <span class="month-meta">Income: ${formatINR(mIncome)} · Net: ${formatINR(mNet)}</span>
               </div>
-              <div style="font-size:0.82rem; color:#334155; margin-bottom:8px;">
-                Loaded: ${Number(t.loadedTons || 0).toFixed(2)} T · Unloaded: ${Number(t.unloadedTons || 0).toFixed(2)} T<br/>
-                Fuel: ${formatINR(fuel)} · Income: ${formatINR(income)} · <strong style="color:${profit >= 0 ? "var(--green)" : "var(--red)"};">Net: ${formatINR(profit)}</strong>
-              </div>
-              <div style="display:flex; flex-wrap:wrap; gap:8px;">
-                <button type="button" class="btn-sm ${isPaid ? "btn-paid-active" : "btn-outline"}" onclick="togglePaymentStatus(decodeURIComponent('${safeId}'))">${isPaid ? "Paid ✓" : "Mark Paid"}</button>
-                <button type="button" class="btn-outline btn-sm" onclick="editTrip(decodeURIComponent('${safeId}'))">Edit</button>
-                <button type="button" class="btn-danger btn-sm" onclick="deleteTrip(decodeURIComponent('${safeId}'))">Delete</button>
-              </div>
+              ${cardsHtml}
             </div>
           `;
         }).join("");
@@ -685,6 +890,9 @@
 
       document.getElementById("editTripId").value = "";
       document.getElementById("tripDate").value = new Date().toISOString().split("T")[0];
+      if (activeTab !== "ALL") {
+        document.getElementById("industryName").value = activeTab;
+      }
       if (title) title.textContent = "Add Trip";
 
       if (editId) {
@@ -776,7 +984,7 @@
 
     function exportToExcel() {
       const headers = ["Date", "Truck No", "Industry", "Route", "Loaded Tons", "Unloaded Tons", "Fuel Cost", "Income", "Net Balance", "Payment Status"];
-      const rows = trips.map(t => {
+      const rows = getFilteredTrips().map(t => {
         const fuel = Number(t.fuelCost || 0);
         const income = Number(t.income || 0);
         return [
@@ -820,6 +1028,37 @@
       URL.revokeObjectURL(url);
     }
 
+    function handleJsonRestore(file) {
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          const list = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.trips) ? parsed.trips : null);
+          if (!list) throw new Error("Invalid format");
+          if (!confirm("Restore trips from this JSON backup? This will replace current trips on this device.")) return;
+          trips = list.map((t, idx) => ({
+            id: t.id || `restored_${Date.now()}_${idx}`,
+            date: t.date || new Date().toISOString().split("T")[0],
+            truckNo: String(t.truckNo || t.truck || "").trim().toUpperCase(),
+            industry: normalizeIndustryName(t.industry || "General") || "General",
+            route: String(t.route || "").trim(),
+            loadedTons: Number(t.loadedTons ?? t.loaded ?? 0) || 0,
+            unloadedTons: Number(t.unloadedTons ?? t.unloaded ?? 0) || 0,
+            fuelCost: Number(t.fuelCost ?? t.fuel ?? 0) || 0,
+            income: Number(t.income ?? 0) || 0,
+            paid: Boolean(t.paid)
+          }));
+          activeTab = "ALL";
+          saveToStorage();
+          renderAll();
+          alert("Backup restored successfully!");
+        } catch (err) {
+          alert("Could not restore file. Please choose a valid JSON backup.");
+        }
+      };
+      reader.readAsText(file);
+    }
+
     document.addEventListener("DOMContentLoaded", () => {
       loadFromStorage();
       document.getElementById("addTripBtn").addEventListener("click", () => openAddTripModal());
@@ -828,6 +1067,32 @@
       document.getElementById("tripForm").addEventListener("submit", handleTripSubmit);
       document.getElementById("exportCsvBtn").addEventListener("click", exportToExcel);
       document.getElementById("exportJsonBtn").addEventListener("click", exportToJSON);
+      document.getElementById("importJsonBtn").addEventListener("click", () => {
+        document.getElementById("importJsonInput").click();
+      });
+      document.getElementById("importJsonInput").addEventListener("change", e => {
+        if (e.target.files && e.target.files[0]) {
+          handleJsonRestore(e.target.files[0]);
+          e.target.value = "";
+        }
+      });
+
+      document.querySelectorAll("[data-payfilter]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          paymentFilter = btn.dataset.payfilter;
+          document.querySelectorAll("[data-payfilter]").forEach(b => {
+            b.classList.toggle("active", b === btn);
+          });
+          renderSummary();
+          renderTrips();
+        });
+      });
+
+      document.getElementById("tripSearch").addEventListener("input", e => {
+        searchQuery = e.target.value || "";
+        renderSummary();
+        renderTrips();
+      });
 
       document.getElementById("tripModal").addEventListener("click", e => {
         if (e.target.id === "tripModal") closeAddTripModal();
